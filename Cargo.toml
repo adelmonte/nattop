@@ -1,6 +1,6 @@
 [package]
 name = "nattop"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "A modern, readable process and system monitor for the terminal"
 license = "GPL-3.0-or-later"
