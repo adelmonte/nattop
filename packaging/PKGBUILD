@@ -10,7 +10,7 @@ depends=('gcc-libs' 'glibc')
 makedepends=('cargo')
 optdepends=('hwdata: GPU model names')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('13c1e7602135617129c2f9fba4c2a852c74958e107e2b57e85f3cb77de3a7399')
+sha256sums=('cbd8e6ddd8a48a0285f886ff7857fb77ad6e9555aca6eb637123e07da4fbce64')
 options=('!lto')
 
 prepare() {
