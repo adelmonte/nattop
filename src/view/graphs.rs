@@ -93,6 +93,12 @@ fn panel_block<'a>(theme: &Theme, title: Line<'a>) -> Block<'a> {
     Block::default().borders(Borders::ALL).border_type(BorderType::Rounded).border_style(theme.border(false)).title(title)
 }
 
+/// Title readings stay plain until they need attention, so they never blend
+/// into the accent-coloured panel name.
+fn reading(theme: &Theme, pct: f32) -> Style {
+    if pct >= 60.0 { level(theme, pct) } else { theme.text() }
+}
+
 fn title<'a>(theme: &Theme, name: &str, parts: Vec<Span<'a>>) -> Line<'a> {
     let mut v = vec![Span::styled(format!(" {name} "), theme.accent())];
     v.extend(parts);
@@ -127,7 +133,7 @@ pub fn full(app: &mut App, f: &mut Frame, area: Rect) {
 fn cpu(app: &App, f: &mut Frame, area: Rect) {
     let t = &app.theme;
     let s = &app.snap;
-    let mut parts = vec![Span::styled(format!("{}%", fmt::pct(s.cpu.total)), level(t, s.cpu.total))];
+    let mut parts = vec![Span::styled(format!("{}%", fmt::pct(s.cpu.total)), reading(t, s.cpu.total))];
     let mhz = s.cpu.avg_freq();
     if mhz > 0 {
         parts.push(Span::styled(format!(" · {:.1} GHz", mhz as f32 / 1000.0), t.dim()));
@@ -145,7 +151,7 @@ fn cpu(app: &App, f: &mut Frame, area: Rect) {
 fn mem(app: &App, f: &mut Frame, area: Rect) {
     let t = &app.theme;
     let m = &app.snap.mem;
-    let mut parts = vec![Span::styled(format!("{} / {}", fmt::size(m.used), fmt::size(m.total)), level(t, m.used_pct()))];
+    let mut parts = vec![Span::styled(format!("{} / {}", fmt::size(m.used), fmt::size(m.total)), reading(t, m.used_pct()))];
     if m.swap_used > 0 {
         parts.push(Span::styled(format!(" · swap {}", fmt::size(m.swap_used)), t.dim()));
     }
@@ -189,7 +195,7 @@ fn dual(app: &App, f: &mut Frame, area: Rect, net: bool) {
 fn gpu(app: &App, f: &mut Frame, area: Rect) {
     let t = &app.theme;
     let Some(g) = &app.snap.gpu else { return };
-    let mut parts = vec![Span::styled(format!("{}%", fmt::pct(g.busy)), level(t, g.busy))];
+    let mut parts = vec![Span::styled(format!("{}%", fmt::pct(g.busy)), reading(t, g.busy))];
     if let Some(mhz) = g.freq_mhz {
         // A clock of 0 means the GPU is powered down between frames.
         parts.push(Span::styled(if mhz == 0 { " · asleep".to_string() } else { format!(" · {mhz} MHz") }, t.dim()));
