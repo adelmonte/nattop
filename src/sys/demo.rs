@@ -138,7 +138,7 @@ pub fn snapshot(t: u64) -> Snapshot {
     sh.rss = 9 * MIB;
     sh.tty = true;
     procs.push(sh);
-    let mut me = proc(32036, "ntop", "ntop", "--demo");
+    let mut me = proc(32036, "nattop", "nattop", "--demo");
     me.ppid = 30510;
     me.state = 'R';
     me.cpu_pct = 0.3;

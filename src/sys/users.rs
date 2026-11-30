@@ -27,7 +27,7 @@ impl Users {
     }
 }
 
-/// The uid ntop runs as, to tell "my" processes from everyone else's.
+/// The uid nattop runs as, to tell "my" processes from everyone else's.
 pub fn current_uid() -> u32 {
     // SAFETY: getuid has no preconditions and cannot fail.
     unsafe { libc::getuid() }

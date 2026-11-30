@@ -1,4 +1,4 @@
-//! ntop configuration (`~/.config/ntop/config.toml`).
+//! nattop configuration (`~/.config/nattop/config.toml`).
 
 use std::collections::HashMap;
 
@@ -6,12 +6,12 @@ use serde::Deserialize;
 
 use crate::ui::theme::ThemeConfig;
 
-pub const APP: &str = "ntop";
+pub const APP: &str = "nattop";
 
 /// Written to disk on first run; every option with its default and a comment.
-pub const DEFAULT_TOML: &str = r##"# ntop configuration
+pub const DEFAULT_TOML: &str = r##"# nattop configuration
 # Every option is listed here with its default value.
-# Delete a line to go back to the default. Settings changed inside ntop
+# Delete a line to go back to the default. Settings changed inside nattop
 # (sort order, columns, toggles) are saved back to this file.
 
 [general]
@@ -58,7 +58,7 @@ sort = "gpu"
 descending = true
 
 [theme]
-# Defaults use your terminal's own 16 colours, so ntop matches your palette.
+# Defaults use your terminal's own 16 colours, so nattop matches your palette.
 # preset = "dark"        # "dark" or "mono". The NO_COLOR env var also forces mono.
 # accent = "green"       # names ("blue"), 0-255 indexes, or "#rrggbb"
 # fg = "reset"

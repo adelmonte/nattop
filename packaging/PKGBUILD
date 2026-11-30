@@ -1,10 +1,10 @@
 # Maintainer: adelmonte
-pkgname=ntop
+pkgname=nattop
 pkgver=0.1.0
-pkgrel=2
+pkgrel=1
 pkgdesc='A modern, readable process and system monitor for the terminal'
 arch=('x86_64')
-url='https://github.com/adelmonte/ntop'
+url='https://github.com/adelmonte/nattop'
 license=('GPL-3.0-or-later')
 depends=('gcc-libs' 'glibc')
 makedepends=('cargo')
@@ -34,7 +34,7 @@ check() {
 
 package() {
   cd "$pkgname-$pkgver"
-  install -Dm755 target/${CARGO_BUILD_TARGET:-.}/release/ntop "$pkgdir/usr/bin/ntop"
+  install -Dm755 target/${CARGO_BUILD_TARGET:-.}/release/nattop "$pkgdir/usr/bin/nattop"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

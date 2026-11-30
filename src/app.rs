@@ -272,7 +272,7 @@ pub struct App {
 
 const INTERVALS: [f64; 8] = [0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0];
 
-/// ntop follows the terminal's own palette unless the config says otherwise.
+/// nattop follows the terminal's own palette unless the config says otherwise.
 fn ansi_theme(cfg: &ThemeConfig) -> ThemeConfig {
     let mut t = cfg.clone();
     let d = |slot: &mut Option<String>, v: &str| {
@@ -1563,7 +1563,7 @@ mod tests {
     pub fn app() -> App {
         let cfg: Config = toml::from_str(crate::config::DEFAULT_TOML).unwrap();
         let (tx, _rx) = std::sync::mpsc::channel();
-        let mut a = App::new(cfg, PathBuf::from("/nonexistent/ntop.toml"), tx, true, Vec::new());
+        let mut a = App::new(cfg, PathBuf::from("/nonexistent/nattop.toml"), tx, true, Vec::new());
         a.toasts.dismiss_all();
         a.on_snapshot(Box::new(sys::demo::snapshot(5)));
         a

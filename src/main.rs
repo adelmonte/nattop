@@ -1,4 +1,4 @@
-//! ntop — a modern, readable process and system monitor.
+//! nattop — a modern, readable process and system monitor.
 
 mod action;
 mod app;
@@ -22,12 +22,12 @@ use crate::app::App;
 use crate::config::{Config, APP, DEFAULT_TOML};
 
 #[derive(Parser, Debug)]
-#[command(name = "ntop", version, about = "A modern, readable process and system monitor")]
+#[command(name = "nattop", version, about = "A modern, readable process and system monitor")]
 struct Cli {
     /// Show fake data (nothing is read from or sent to real processes)
     #[arg(long)]
     demo: bool,
-    /// Config file (default: ~/.config/ntop/config.toml)
+    /// Config file (default: ~/.config/nattop/config.toml)
     #[arg(short, long)]
     config: Option<PathBuf>,
     /// Seconds between refreshes, overriding the config

@@ -1,5 +1,5 @@
 [package]
-name = "ntop"
+name = "nattop"
 version = "0.1.0"
 edition = "2024"
 description = "A modern, readable process and system monitor for the terminal"

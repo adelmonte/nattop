@@ -27,7 +27,7 @@ pub fn render(app: &mut App, f: &mut Frame, area: Rect) {
         Popup::Help { scroll, max } => {
             app.mouse.modal_barrier();
             let rows = help_rows(app);
-            *max = widgets::help(f, area, &t, "ntop · help", &rows, *scroll);
+            *max = widgets::help(f, area, &t, "nattop · help", &rows, *scroll);
         }
         Popup::Palette(pal) => pal.render(f, area, &t, &mut app.mouse, Target::PaletteRow),
         Popup::Menu { items, sel, at } => {

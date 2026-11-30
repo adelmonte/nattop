@@ -270,7 +270,7 @@ fn connections(app: &mut App, f: &mut Frame, area: Rect) {
 pub fn gpu(app: &mut App, f: &mut Frame, area: Rect) {
     let t = app.theme.clone();
     let Some(g) = app.snap.gpu.clone() else {
-        empty_state(f, area, &t, "No GPU found", &["ntop reads Intel (xe, i915) and AMD (amdgpu) GPUs through /sys/class/drm."]);
+        empty_state(f, area, &t, "No GPU found", &["nattop reads Intel (xe, i915) and AMD (amdgpu) GPUs through /sys/class/drm."]);
         return;
     };
     let rows = 3 + g.engines.len().max(1) as u16;

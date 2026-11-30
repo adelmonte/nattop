@@ -1,4 +1,4 @@
-# ntop
+# nattop
 
 A process and system monitor for the terminal, written in Rust with [ratatui](https://ratatui.rs). It keeps what makes htop good (a long, fast, sortable process table) and adds what htop is missing.
 
@@ -25,20 +25,20 @@ makepkg -si
 
 ```sh
 cargo build --release
-install -Dm755 target/release/ntop ~/.local/bin/ntop
+install -Dm755 target/release/nattop ~/.local/bin/nattop
 ```
 
 ## Usage
 
 ```
-ntop [--demo] [-d|--delay SECONDS] [-c|--config PATH] [--print-default-config]
+nattop [--demo] [-d|--delay SECONDS] [-c|--config PATH] [--print-default-config]
 ```
 
 | Option | |
 |---|---|
 | `--demo` | Fake data; nothing is read from or sent to real processes |
 | `-d`, `--delay SECONDS` | Refresh interval (default 1) |
-| `-c`, `--config PATH` | Use a config file other than `~/.config/ntop/config.toml` |
+| `-c`, `--config PATH` | Use a config file other than `~/.config/nattop/config.toml` |
 | `--print-default-config` | Print the default config and exit |
 
 ### Keys
@@ -68,7 +68,7 @@ Mouse: click to select, double-click for details, right-click for actions, click
 
 ### Coming from htop
 
-| htop | ntop |
+| htop | nattop |
 |---|---|
 | `F3` search | `/` |
 | `F4` filter | `\` |
@@ -84,7 +84,7 @@ The selection always stays on the same process while the list re-sorts, so htop'
 
 ## Configuration
 
-`~/.config/ntop/config.toml` is created on first run with every option listed and commented. Sort order, columns and toggles changed in the app are saved back to it. Keys can be rebound under `[keys]`; `?` shows every action's name.
+`~/.config/nattop/config.toml` is created on first run with every option listed and commented. Sort order, columns and toggles changed in the app are saved back to it. Keys can be rebound under `[keys]`; `?` shows every action's name.
 
 Some data needs privileges: other users' open files, sockets and I/O counters can only be read as root, and the `I/O wait` column needs `sysctl kernel.task_delayacct=1`.
 

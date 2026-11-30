@@ -262,7 +262,7 @@ mod tests {
     pub fn app() -> App {
         let cfg: Config = toml::from_str(crate::config::DEFAULT_TOML).unwrap();
         let (tx, _rx) = std::sync::mpsc::channel();
-        let mut a = App::new(cfg, std::path::PathBuf::from("/nonexistent/ntop.toml"), tx, true, Vec::new());
+        let mut a = App::new(cfg, std::path::PathBuf::from("/nonexistent/nattop.toml"), tx, true, Vec::new());
         a.toasts.dismiss_all();
         a.on_snapshot(Box::new(crate::sys::demo::snapshot(0)));
         a.on_snapshot(Box::new(crate::sys::demo::snapshot(5)));
@@ -330,7 +330,7 @@ mod live {
     fn live_dump() {
         let cfg: Config = toml::from_str(crate::config::DEFAULT_TOML).unwrap();
         let mut h = crate::sys::spawn(std::time::Duration::from_millis(700), crate::sys::Wants::default());
-        let mut app = App::new(cfg, std::path::PathBuf::from("/nonexistent/ntop.toml"), h.tx.clone(), true, Vec::new());
+        let mut app = App::new(cfg, std::path::PathBuf::from("/nonexistent/nattop.toml"), h.tx.clone(), true, Vec::new());
         app.toasts.dismiss_all();
         for tab in Tab::ALL {
             app.set_tab(tab);
