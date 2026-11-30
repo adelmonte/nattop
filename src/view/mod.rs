@@ -362,3 +362,93 @@ mod look {
         println!("{}\n", dump(&mut a, 80, 20));
     }
 }
+
+/// Renders a demo frame to SVG for the README: `SHOT=out.svg [SHOT_TAB=Network] cargo test shot -- --ignored`.
+#[cfg(test)]
+mod shot {
+    use super::tests::app;
+    use super::*;
+    use ratatui::{backend::TestBackend, style::Color, Terminal};
+
+    const FG: &str = "#D8E1F2";
+    const BG: &str = "#2B3240";
+    const PALETTE: [&str; 16] = [
+        "#1D2B34", "#ED6B72", "#9BCA96", "#EACB8B", "#C796C7", "#E89B6B", "#81A1C1", "#A9AFBC",
+        "#485B6A", "#FF8A90", "#B9EBB4", "#FFE9A9", "#E5B4E5", "#F4B589", "#9FC9E0", "#F9FBFD",
+    ];
+
+    fn hex(c: Color, default: &str) -> String {
+        let i = match c {
+            Color::Reset => return default.into(),
+            Color::Rgb(r, g, b) => return format!("#{r:02X}{g:02X}{b:02X}"),
+            Color::Black => 0,
+            Color::Red => 1,
+            Color::Green => 2,
+            Color::Yellow => 3,
+            Color::Blue => 4,
+            Color::Magenta => 5,
+            Color::Cyan => 6,
+            Color::Gray => 7,
+            Color::DarkGray => 8,
+            Color::LightRed => 9,
+            Color::LightGreen => 10,
+            Color::LightYellow => 11,
+            Color::LightBlue => 12,
+            Color::LightMagenta => 13,
+            Color::LightCyan => 14,
+            Color::White => 15,
+            Color::Indexed(n) if n < 16 => n as usize,
+            _ => return default.into(),
+        };
+        PALETTE[i].into()
+    }
+
+    #[test]
+    #[ignore]
+    fn shot() {
+        let Ok(path) = std::env::var("SHOT") else { return };
+        let (w, h) = (150u16, 27u16);
+        let mut a = app();
+        for t in 6..200 {
+            a.on_snapshot(Box::new(crate::sys::demo::snapshot(t)));
+        }
+        a.tables[0].sel = Some(25488);
+        if let Ok(tab) = std::env::var("SHOT_TAB") {
+            a.set_tab(Tab::ALL.into_iter().find(|t| t.title() == tab).expect("tab title"));
+        }
+        let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
+        term.draw(|f| render(&mut a, f)).unwrap();
+        let buf = term.backend().buffer().clone();
+        let (cw, ch, pad) = (9.0f64, 19.0f64, 16.0f64);
+        let (pw, ph) = (w as f64 * cw + pad * 2.0, h as f64 * ch + pad * 2.0);
+        let mut s = format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{pw}\" height=\"{ph}\" viewBox=\"0 0 {pw} {ph}\">\
+             <rect width=\"100%\" height=\"100%\" rx=\"10\" fill=\"{BG}\"/>\
+             <g font-family=\"JetBrainsMonoNL Nerd Font Mono, JetBrains Mono, monospace\" font-size=\"15\" xml:space=\"preserve\">"
+        );
+        for y in 0..h {
+            for x in 0..w {
+                let c = &buf[(x, y)];
+                let rev = c.modifier.contains(Modifier::REVERSED);
+                let (mut fg, mut bg) = (hex(c.fg, FG), hex(c.bg, BG));
+                if rev {
+                    std::mem::swap(&mut fg, &mut bg);
+                }
+                let (px, py) = (pad + x as f64 * cw, pad + y as f64 * ch);
+                if bg != BG {
+                    s += &format!("<rect x=\"{px}\" y=\"{py}\" width=\"{}\" height=\"{ch}\" fill=\"{bg}\"/>", cw + 0.5);
+                }
+                let sym = c.symbol();
+                if sym.trim().is_empty() {
+                    continue;
+                }
+                let esc = sym.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
+                let bold = if c.modifier.contains(Modifier::BOLD) { " font-weight=\"bold\"" } else { "" };
+                let ul = if c.modifier.contains(Modifier::UNDERLINED) { " text-decoration=\"underline\"" } else { "" };
+                s += &format!("<text x=\"{px}\" y=\"{}\" fill=\"{fg}\"{bold}{ul}>{esc}</text>", py + ch * 0.76);
+            }
+        }
+        s += "</g></svg>";
+        std::fs::write(path, s).unwrap();
+    }
+}
