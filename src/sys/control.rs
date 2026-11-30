@@ -39,28 +39,28 @@ const fn sig(num: i32, name: &'static str, what: &'static str, effect: Effect) -
 pub const ESCALATE: i32 = -1;
 pub const ESCALATE_SECS: u64 = 5;
 
-/// The signals people actually send come first, then the rest; each group by number.
+/// Every standard signal in number order; TERM → KILL sits next to TERM.
 pub const SIGNALS: &[Sig] = &[
     sig(libc::SIGHUP, "HUP", "Hang up; daemons reload config", Effect::Quit),
     sig(libc::SIGINT, "INT", "Interrupt, like Ctrl-C", Effect::Quit),
     sig(libc::SIGQUIT, "QUIT", "Quit with a core dump", Effect::Core),
-    sig(libc::SIGKILL, "KILL", "Force quit; no cleanup", Effect::Quit),
-    sig(libc::SIGUSR1, "USR1", "User signal 1 (program-defined)", Effect::Quit),
-    sig(libc::SIGUSR2, "USR2", "User signal 2 (program-defined)", Effect::Quit),
-    sig(libc::SIGTERM, "TERM", "Ask it to quit cleanly", Effect::Quit),
-    sig(ESCALATE, "TERM → KILL", "Quit cleanly, force after 5 s", Effect::Quit),
-    sig(libc::SIGCONT, "CONT", "Resume if paused", Effect::Resume),
-    sig(libc::SIGSTOP, "STOP", "Pause (can't be refused)", Effect::Pause),
     sig(libc::SIGILL, "ILL", "Illegal instruction", Effect::Core),
     sig(libc::SIGTRAP, "TRAP", "Debugger breakpoint", Effect::Core),
     sig(libc::SIGABRT, "ABRT", "Abort, like abort()", Effect::Core),
     sig(libc::SIGBUS, "BUS", "Bus error (bad memory access)", Effect::Core),
     sig(libc::SIGFPE, "FPE", "Arithmetic error (divide by 0)", Effect::Core),
+    sig(libc::SIGKILL, "KILL", "Force quit; no cleanup", Effect::Quit),
+    sig(libc::SIGUSR1, "USR1", "User signal 1 (program-defined)", Effect::Quit),
     sig(libc::SIGSEGV, "SEGV", "Segfault (invalid memory)", Effect::Core),
+    sig(libc::SIGUSR2, "USR2", "User signal 2 (program-defined)", Effect::Quit),
     sig(libc::SIGPIPE, "PIPE", "Wrote to a pipe nobody reads", Effect::Quit),
     sig(libc::SIGALRM, "ALRM", "Timer expired", Effect::Quit),
+    sig(libc::SIGTERM, "TERM", "Ask it to quit cleanly", Effect::Quit),
+    sig(ESCALATE, "TERM → KILL", "Quit cleanly, force after 5 s", Effect::Quit),
     sig(libc::SIGSTKFLT, "STKFLT", "Coprocessor stack fault", Effect::Quit),
     sig(libc::SIGCHLD, "CHLD", "A child stopped or exited", Effect::Nothing),
+    sig(libc::SIGCONT, "CONT", "Resume if paused", Effect::Resume),
+    sig(libc::SIGSTOP, "STOP", "Pause (can't be refused)", Effect::Pause),
     sig(libc::SIGTSTP, "TSTP", "Pause politely, like Ctrl-Z", Effect::Pause),
     sig(libc::SIGTTIN, "TTIN", "Background terminal read", Effect::Pause),
     sig(libc::SIGTTOU, "TTOU", "Background terminal write", Effect::Pause),
@@ -74,7 +74,6 @@ pub const SIGNALS: &[Sig] = &[
     sig(libc::SIGPWR, "PWR", "Power failure", Effect::Quit),
     sig(libc::SIGSYS, "SYS", "Bad system call", Effect::Core),
 ];
-pub const COMMON: usize = 10;
 
 pub fn signal(num: i32) -> Option<&'static Sig> {
     SIGNALS.iter().find(|s| s.num == num)
@@ -190,6 +189,5 @@ mod tests {
         for n in 1..=31 {
             assert_eq!(SIGNALS.iter().filter(|s| s.num == n).count(), 1, "signal {n}");
         }
-        assert_eq!(SIGNALS[COMMON - 1].name, "STOP");
     }
 }

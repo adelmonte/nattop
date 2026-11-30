@@ -15,7 +15,7 @@ use crate::app::{App, DetailsView, Popup, Target, DETAIL_TABS, IO_CHOICES};
 use crate::columns::Col;
 use crate::core::keymap::ActionSet;
 use crate::fmt;
-use crate::sys::control::{Masks, Reaction, COMMON, ESCALATE, SIGNALS};
+use crate::sys::control::{Masks, Reaction, ESCALATE, SIGNALS};
 use crate::sys::process::{state_explained, state_word};
 use crate::ui::theme::Theme;
 use crate::ui::widgets::{self, centered, checkbox, fit_line, popup, truncate, HelpRow};
@@ -150,19 +150,11 @@ fn signal_menu(app: &mut App, f: &mut Frame, area: Rect, t: &Theme, sel: usize, 
     let foot = Rect { y: inner.bottom() - 1, height: 1, ..inner };
     f.render_widget(Span::styled(truncate(" 0-9 pick by number · Enter send · Esc cancel", iw), t.dim()), foot);
 
-    // Rows: the common signals, a divider, then the rest.
     let list = Rect { y: inner.y + 1, height: inner.height.saturating_sub(3), ..inner };
-    let lines: Vec<Option<usize>> = (0..COMMON).map(Some).chain(std::iter::once(None)).chain((COMMON..SIGNALS.len()).map(Some)).collect();
     let vis = list.height as usize;
-    let at = lines.iter().position(|l| *l == Some(sel)).unwrap_or(0);
-    let start = at.saturating_sub(vis.saturating_sub(1));
-    for (row, line) in lines.iter().enumerate().skip(start).take(vis) {
-        let rr = Rect { y: list.y + (row - start) as u16, height: 1, ..list };
-        let Some(i) = *line else {
-            let label = " more ";
-            f.render_widget(Line::from(vec![Span::styled(format!(" ─{label}"), t.dim()), Span::styled("─".repeat(iw.saturating_sub(label.width() + 3)), t.border(false))]), rr);
-            continue;
-        };
+    let start = sel.saturating_sub(vis.saturating_sub(1));
+    for i in (start..SIGNALS.len()).take(vis) {
+        let rr = Rect { y: list.y + (i - start) as u16, height: 1, ..list };
         let s = &SIGNALS[i];
         let style = if i == sel { t.selected(true) } else { t.text() };
         let num = if s.num == ESCALATE { "  ".to_string() } else { format!("{:>2}", s.num) };
