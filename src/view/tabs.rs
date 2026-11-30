@@ -316,7 +316,7 @@ fn psi_verdict(t: &Theme, p: &Pressure) -> Span<'static> {
     } else if v < 25.0 {
         Span::styled("under pressure", t.warn())
     } else {
-        Span::styled("starved", t.error().add_modifier(Modifier::BOLD))
+        Span::styled("starved", t.error())
     }
 }
 

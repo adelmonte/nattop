@@ -102,7 +102,7 @@ fn pick_list(app: &mut App, f: &mut Frame, area: Rect, t: &Theme, title: &str, r
     for (i, (l, d)) in rows.iter().enumerate().skip(start).take(vis) {
         let rr = Rect { y: list.y + (i - start) as u16, height: 1, ..list };
         let style = if i == sel { t.selected(true) } else { t.text() };
-        let line = Line::from(vec![Span::styled(format!(" {l:<lw$}  "), style.add_modifier(Modifier::BOLD)), Span::styled(d.clone(), style.patch(t.dim()))]);
+        let line = Line::from(vec![Span::styled(format!(" {l:<lw$}  "), style), Span::styled(d.clone(), style.patch(t.dim()))]);
         f.render_widget(Span::styled(" ".repeat(rr.width as usize), style), rr);
         f.render_widget(fit_line(line, rr.width as usize), rr);
         app.mouse.add(rr, Target::ListRow(i));
@@ -199,7 +199,7 @@ fn columns(app: &mut App, f: &mut Frame, area: Rect, t: &Theme, items: &[(Col, b
         let line = Line::from(vec![
             Span::styled(" ", style),
             checkbox(*on, t),
-            Span::styled(format!(" {:<10} ", c.info().title), style.add_modifier(Modifier::BOLD)),
+            Span::styled(format!(" {:<10} ", c.info().title), style),
             Span::styled(c.info().desc, style.patch(t.dim())),
         ]);
         f.render_widget(Span::styled(" ".repeat(rr.width as usize), style), rr);
@@ -266,7 +266,7 @@ fn details(app: &mut App, f: &mut Frame, area: Rect, t: &Theme, d: &mut DetailsV
             break;
         }
         let rr = Rect::new(x, inner.y, w, 1);
-        let style = if i == d.tab { t.accent().add_modifier(Modifier::BOLD | Modifier::UNDERLINED) } else { t.dim() };
+        let style = if i == d.tab { t.accent().add_modifier(Modifier::UNDERLINED) } else { t.dim() };
         f.render_widget(Span::styled(label, style), rr);
         app.mouse.add(rr, Target::DetailsTab(i));
         x += w + 1;
@@ -323,7 +323,7 @@ fn overview<'a>(app: &App, t: &Theme, d: &DetailsView, width: usize) -> Vec<Line
         'Z' => t.error(),
         _ => t.text(),
     };
-    out.push(Line::from(vec![k("State"), Span::styled(p.state_word().to_string(), state_style.add_modifier(Modifier::BOLD)), Span::styled(format!(": {}", state_explained(p.state)), t.dim())]));
+    out.push(Line::from(vec![k("State"), Span::styled(p.state_word().to_string(), state_style), Span::styled(format!(": {}", state_explained(p.state)), t.dim())]));
     let cmd = if p.args.is_empty() { p.argv0.clone() } else { format!("{} {}", p.argv0, p.args) };
     // Long command lines wrap under the label rather than being cut off.
     let cw = width.saturating_sub(14).max(20);

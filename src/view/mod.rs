@@ -74,7 +74,7 @@ fn render_header(app: &mut App, f: &mut Frame, area: Rect) {
         groups.push(vec![Span::styled(" DEMO ", Style::default().add_modifier(Modifier::REVERSED))]);
     }
     if app.paused {
-        groups.push(vec![Span::styled(" PAUSED ", t.warn().add_modifier(Modifier::REVERSED | Modifier::BOLD))]);
+        groups.push(vec![Span::styled(" PAUSED ", t.warn().add_modifier(Modifier::REVERSED))]);
     }
     if app.loaded {
         let n = app.ncpu() as f32;

@@ -115,7 +115,7 @@ fn row_line<'a>(app: &App, t: &Theme, p: &Proc, row: &Row, cols: &[Col], width: 
     let tagged = app.tagged.contains(&p.pid);
     // Row-wide colour for tagged, new and exiting processes.
     let tint: Option<Style> = if tagged {
-        Some(t.warn().add_modifier(Modifier::BOLD))
+        Some(t.warn())
     } else {
         match p.change {
             Change::New => Some(t.ok()),
@@ -189,8 +189,8 @@ fn cell(app: &App, t: &Theme, p: &Proc, c: Col) -> Vec<Span<'static>> {
         Col::User => s(p.user.to_string(), if p.mine { t.text() } else { t.dim() }),
         Col::State => {
             let st = match p.state {
-                'R' => t.ok().add_modifier(Modifier::BOLD),
-                'D' => t.warn().add_modifier(Modifier::BOLD),
+                'R' => t.ok(),
+                'D' => t.warn(),
                 'Z' => t.error(),
                 'T' | 't' => t.warn(),
                 _ => t.dim(),
@@ -200,7 +200,7 @@ fn cell(app: &App, t: &Theme, p: &Proc, c: Col) -> Vec<Span<'static>> {
         Col::Nice => s(p.nice.to_string(), if p.nice < 0 { t.error() } else if p.nice > 0 { t.info() } else { t.dim() }),
         Col::Priority => {
             if p.priority <= -100 || (p.realtime && p.priority < 0) {
-                s("RT".into(), t.error().add_modifier(Modifier::BOLD))
+                s("RT".into(), t.error())
             } else {
                 s(p.priority.to_string(), if p.priority != 20 { t.text() } else { t.dim() })
             }
@@ -210,7 +210,7 @@ fn cell(app: &App, t: &Theme, p: &Proc, c: Col) -> Vec<Span<'static>> {
             let v = app.cpu_pct(p);
             let full = if app.cfg.display.normalize_cpu { 100.0 / app.ncpu() as f32 } else { 100.0 };
             // A process pinning one whole core stands out even when normalised.
-            if v >= full * 0.9 && v > 1.0 { s(fmt::pct(v), t.warn().add_modifier(Modifier::BOLD)) } else { pct(v) }
+            if v >= full * 0.9 && v > 1.0 { s(fmt::pct(v), t.warn()) } else { pct(v) }
         }
         Col::MemPct => pct(p.mem_pct),
         Col::Memory => opt_size(t, (p.kind != Kind::Kernel).then_some(p.rss)),
@@ -270,13 +270,13 @@ fn command<'a>(app: &App, t: &Theme, p: &Proc, row: &Row) -> Line<'a> {
     }
     let name_style = if p.exe_deleted {
         // The binary was replaced (e.g. upgraded) while running: a restart is due.
-        t.error().add_modifier(Modifier::BOLD)
+        t.error()
     } else if p.mine && app.cfg.display.highlight_mine {
-        t.info().add_modifier(Modifier::BOLD)
+        t.info()
     } else if p.state == 'Z' {
         t.dim()
     } else {
-        t.text().add_modifier(Modifier::BOLD)
+        t.text()
     };
     spans.push(Span::styled(name.to_string(), name_style));
     if p.exe_deleted {
